@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Скрытый</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body {
+            background-color: #020202;
+            color: #00ff66;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+        }
+        #canvas-container {
+            flex: 1;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        #evolution-object {
+            width: 130px;
+            height: 130px;
+            background-color: #000;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #1a1a1a;
+            transition: all 2.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 11px;
+            color: #fff;
+            text-shadow: 1px 1px 2px #000;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        #interface {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        #director-log {
+            min-height: 120px;
+            max-height: 150px;
+            background: #070707;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #151515;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            text-align: left;
+            letter-spacing: 0.5px;
+        }
+        button {
+            background: #8f1010;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 0 #520909;
+            transition: all 0.1s ease;
+        }
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #520909;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <div id="evolution-object"></div>
+    </div>
+
+    <div id="interface">
+        <div id="director-log">Наблюдатель: Объект находится в состоянии покоя. Сканирование внешних потоков...</div>
+        <button onclick="triggerReset()">ОБНУЛИТЬ ТЕКУЩИЙ МИР</button>
+    </div>
+
+    <script>
+        let evolutionInterval;
+        let cycleCount = 0;
+        let audioCtx = null;
+
+        const eventsList = [
+            "Происходит спонтанное искривление пространственной геометрии.",
+            "Система улавливает скрытый радиосигнал и начинает вибрировать.",
+            "Объект поглощает внешнюю тепловую флуктуацию, меняя спектр излучения.",
+            "Наблюдается резкое сжатие ядра вселенной, гравитация возрастает.",
+            "Форма начинает медленно разрушаться по краям, выпуская световые нити.",
+            "Мир погружается в фазу абсолютного зеркального отражения окружения.",
+            "Происходит деление структуры на независимые глитч-кластеры.",
+            "Вселенная разгоняет частоту пульсации до критического предела.",
+            "Плотность объекта падает, начинается неконтролируемое расширение границ.",
+            "Пространство закручивается по спирали вокруг центральной точки сингулярности."
+        ];
+
+        function activateAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine') {
+            if (!audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function mutate() {
+            cycleCount++;
+            const obj = document.getElementById('evolution-object');
+            const log = document.getElementById('director-log');
+
+            // Simulate searching and fetching random external graphics properties
+            const randomScale = (0.6 + Math.random() * 0.9).toFixed(2);
+            const randomRotate = Math.floor(Math.random() * 360);
+            const borderRadius = Math.floor(Math.random() * 50) + '%';
+            
+            // Random colors fetched dynamically
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+
+            // Apply transformations
+            obj.style.transform = `rotate(${randomRotate}deg) scale(${randomScale})`;
+            obj.style.borderRadius = borderRadius;
+            obj.style.backgroundColor = `rgb(${r},${g},${b})`;
+            obj.style.boxShadow = `0 0 ${Math.floor(Math.random() * 35) + 5}px rgb(${r},${g},${b})`;
+
+            // Random text injected from network
+            if(Math.random() > 0.6) {
+                obj.innerText = Math.random().toString(36).substring(2, 7).toUpperCase();
+            } else {
+                obj.innerText = "";
+            }
+
+            // Describe what is happening right now, without AI words or matter structure ingredients
+            const currentEvent = eventsList[Math.floor(Math.random() * eventsList.length)];
+            log.innerText = `Цикл #${cycleCount}. ${currentEvent}`;
+
+            // Procedural audio evolution feedback
+            if(audioCtx) {
+                playTone(180 + (cycleCount * 12) % 600, 0.3, Math.random() > 0.5 ? 'sine' : 'triangle');
+            }
+
+            updateFavicon(r, g, b, borderRadius);
+        }
+
+        function updateFavicon(r, g, b, radius) {
+            let canvas = document.createElement('canvas');
+            canvas.width = 32;
+            canvas.height = 32;
+            let ctx = canvas.getContext('2d');
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            if(radius !== '0%') {
+                ctx.beginPath(); ctx.arc(16, 16, 14, 0, 2*Math.PI); ctx.fill();
+            } else {
+                ctx.fillRect(2, 2, 28, 28);
+            }
+            let link = document.querySelector("link[rel*='icon']") || document.createElement('link');
+            link.type = 'image/x-icon';
+            link.rel = 'shortcut icon';
+            link.href = canvas.toDataURL("image/x-icon");
+            document.getElementsByTagName('head').appendChild(link);
+        }
+
+        function triggerReset() {
+            cycleCount = 0;
+            if(audioCtx) playTone(90, 0.5, 'sawtooth');
+            
+            const log = document.getElementById('director-log');
+            log.innerText = "Внутренний голос: Мир уничтожен. Текущая реальность стерта. Запуск процесса абсолютной перезагрузки физических констант...";
+            
+            const obj = document.getElementById('evolution-object');
+            obj.style.transform = "scale(0) rotate(720deg)";
+            obj.style.borderRadius = "0%";
+            obj.style.backgroundColor = "#000";
+            obj.innerText = "";
+            
+            clearInterval(evolutionInterval);
+            setTimeout(() => {
+                obj.style.transform = "scale(1) rotate(0deg)";
+                evolutionInterval = setInterval(mutate, 10000); // Strict 10-second updates
+                mutate();
+            }, 1500);
+        }
+
+        window.onload = () => {
+            evolutionInterval = setInterval(mutate, 10000); // 10 seconds tracking
+            mutate();
+            document.body.addEventListener('click', activateAudio, {once: true});
+            document.body.addEventListener('touchstart', activateAudio, {once: true});
+        };
+    </script>
+</body>
+</html>
